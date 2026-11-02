@@ -1,13 +1,12 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
+import { TagIcon } from 'lucide-react'
 import { type Category } from '@/lib/schemas/categories'
 import { toast } from 'sonner'
 import { deleteCategory } from './actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { EntityCard } from '@/components/entity-card'
 import {
   Dialog,
   DialogContent,
@@ -42,36 +41,19 @@ export function CategoryCard({ category, balance, onEdit, onSuccess }: CategoryC
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Link href={`/dashboard/categories/${category.slug}`} className="hover:underline">
-              {category.name}
-            </Link>
-          </CardTitle>
-          <CardAction>
-            <div className="flex gap-1.5">
-              <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label="Edit category">
-                <PencilIcon />
-              </Button>
-              <Button
-                variant="destructive"
-                size="icon-sm"
-                onClick={() => setConfirmOpen(true)}
-                disabled={isPending}
-                aria-label="Delete category"
-              >
-                <Trash2Icon />
-              </Button>
-            </div>
-          </CardAction>
-        </CardHeader>
-        <CardContent>
-          <span className={`text-sm font-semibold tabular-nums ${balance < 0 ? 'text-destructive' : 'text-foreground'}`}>
-            {fmt(balance)}
-          </span>
-        </CardContent>
-      </Card>
+      <EntityCard
+        href={`/dashboard/categories/${category.slug}`}
+        name={category.name}
+        icon={<TagIcon />}
+        iconClassName="bg-muted text-muted-foreground"
+        amount={fmt(balance)}
+        amountClassName={balance < 0 ? 'text-destructive' : undefined}
+        amountSub="Balance"
+        label="category"
+        onEdit={onEdit}
+        onDelete={() => setConfirmOpen(true)}
+        disabled={isPending}
+      />
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent showCloseButton={false}>

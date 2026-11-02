@@ -1,13 +1,11 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { type Contact } from '@/lib/schemas/contacts'
 import { toast } from 'sonner'
 import { deleteContact } from './actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { EntityCard } from '@/components/entity-card'
 import {
   Dialog,
   DialogContent,
@@ -40,40 +38,37 @@ export function ContactCard({ contact, balance, currencySymbol, onEdit, onSucces
   }
 
   const balanceLabel = balance === 0 ? 'Settled' : balance > 0 ? 'Owes you' : 'You owe'
+  const balanceBadgeClass = balance === 0
+    ? 'bg-muted text-muted-foreground'
+    : balance > 0
+      ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+      : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+  const initials = contact.name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map(part => part[0]!.toUpperCase())
+    .join('')
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Link href={`/dashboard/contacts/${contact.slug}`} className="hover:underline">
-              {contact.name}
-            </Link>
-          </CardTitle>
-          <CardAction>
-            <div className="flex gap-1.5">
-              <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label="Edit contact">
-                <PencilIcon />
-              </Button>
-              <Button
-                variant="destructive"
-                size="icon-sm"
-                onClick={() => setConfirmOpen(true)}
-                disabled={isPending}
-                aria-label="Delete contact"
-              >
-                <Trash2Icon />
-              </Button>
-            </div>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex items-center gap-2">
-          <span className={`text-sm font-semibold tabular-nums ${balance < 0 ? 'text-destructive' : 'text-foreground'}`}>
-            {formatMoney(Math.abs(balance), currencySymbol)}
+      <EntityCard
+        href={`/dashboard/contacts/${contact.slug}`}
+        name={contact.name}
+        icon={<span className="text-sm font-semibold">{initials}</span>}
+        iconClassName="rounded-full bg-muted text-foreground"
+        amount={formatMoney(Math.abs(balance), currencySymbol)}
+        amountClassName={balance < 0 ? 'text-destructive' : undefined}
+        amountSub={(
+          <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium ${balanceBadgeClass}`}>
+            {balanceLabel}
           </span>
-          <span className="text-xs text-muted-foreground">{balanceLabel}</span>
-        </CardContent>
-      </Card>
+        )}
+        label="contact"
+        onEdit={onEdit}
+        onDelete={() => setConfirmOpen(true)}
+        disabled={isPending}
+      />
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent showCloseButton={false}>

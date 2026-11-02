@@ -1,14 +1,13 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import Link from 'next/link'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
+import { BitcoinIcon, LandmarkIcon, WalletIcon } from 'lucide-react'
 import { type Account } from '@/lib/schemas/accounts'
 import { convertCurrency } from '@/lib/utils/currency'
 import { toast } from 'sonner'
 import { deleteAccount } from './actions'
 import { Button } from '@/components/ui/button'
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { EntityCard } from '@/components/entity-card'
 import {
   Dialog,
   DialogContent,
@@ -22,6 +21,12 @@ const TYPE_BADGE: Record<Account['type'], { label: string, className: string }> 
   bank: { className: 'bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400', label: 'Bank' },
   crypto: { className: 'bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400', label: 'Crypto' },
   wallet: { className: 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400', label: 'Wallet' }
+}
+
+const TYPE_ICON: Record<Account['type'], typeof WalletIcon> = {
+  bank: LandmarkIcon,
+  crypto: BitcoinIcon,
+  wallet: WalletIcon
 }
 
 const fmt = (n: number, currencySymbol = 'USD') => {
@@ -45,6 +50,7 @@ export function AccountCard({ account, balance, onEdit, onSuccess, mainCurrency 
   const [isPending, startTransition] = useTransition()
   const [confirmOpen, setConfirmOpen] = useState(false)
   const badge = TYPE_BADGE[account.type]
+  const TypeIcon = TYPE_ICON[account.type]
 
   const accountRateUsd = account.currencies?.rate_usd ?? 1
   const showConverted = mainCurrency != null
@@ -62,49 +68,33 @@ export function AccountCard({ account, balance, onEdit, onSuccess, mainCurrency 
 
   return (
     <>
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <Link
-              href={`/dashboard/accounts/${account.slug}`}
-              className="hover:underline"
-            >
-              {account.name}
-            </Link>
-          </CardTitle>
-          <CardAction>
-            <div className="flex gap-1.5">
-              <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label="Edit account">
-                <PencilIcon />
-              </Button>
-              <Button
-                variant="destructive"
-                size="icon-sm"
-                onClick={() => setConfirmOpen(true)}
-                disabled={isPending}
-                aria-label="Delete account"
-              >
-                <Trash2Icon />
-              </Button>
-            </div>
-          </CardAction>
-        </CardHeader>
-        <CardContent className="flex items-center justify-between">
-          <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}>
-            {badge.label}
-          </span>
-          <div className="flex flex-col items-end gap-0.5">
-            <span className={`text-sm font-semibold tabular-nums ${balance < 0 ? 'text-destructive' : 'text-foreground'}`}>
-              {fmt(balance, account.currencies?.symbol)}
+      <EntityCard
+        href={`/dashboard/accounts/${account.slug}`}
+        name={account.name}
+        icon={<TypeIcon />}
+        iconClassName={badge.className}
+        meta={(
+          <>
+            <span className={`inline-flex items-center rounded-full px-2 py-0.5 font-medium ${badge.className}`}>
+              {badge.label}
             </span>
-            {showConverted && (
-              <span className="text-xs text-muted-foreground tabular-nums">
-                ≈ {fmt(convertCurrency(balance, accountRateUsd, mainCurrency!.rate_usd), mainCurrency!.symbol)}
+            {account.currencies && (
+              <span className="inline-flex items-center rounded-full bg-muted px-2 py-0.5 font-medium">
+                {account.currencies.symbol}
               </span>
             )}
-          </div>
-        </CardContent>
-      </Card>
+          </>
+        )}
+        amount={fmt(balance, account.currencies?.symbol)}
+        amountClassName={balance < 0 ? 'text-destructive' : undefined}
+        amountSub={showConverted
+          ? `≈ ${fmt(convertCurrency(balance, accountRateUsd, mainCurrency!.rate_usd), mainCurrency!.symbol)}`
+          : undefined}
+        label="account"
+        onEdit={onEdit}
+        onDelete={() => setConfirmOpen(true)}
+        disabled={isPending}
+      />
 
       <Dialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <DialogContent showCloseButton={false}>

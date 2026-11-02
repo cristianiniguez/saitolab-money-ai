@@ -38,16 +38,16 @@ export default async function AccountsPage() {
       .eq('user_id', user.id),
     insforge.database
       .from('currencies')
-      .select('id, name, symbol, slug, type')
+      .select('id, name, symbol, slug, type, rate_usd, updated_at')
       .order('name'),
     insforge.database
       .from('user_settings')
-      .select('main_currency_id, currencies(symbol, slug, rate_usd)')
+      .select('main_currency_id, currencies(symbol, slug, type, rate_usd)')
       .eq('user_id', user.id)
       .limit(1)
   ])
 
-  type UserSettingsRow = { main_currency_id: string, currencies: { symbol: string, slug: string, rate_usd: number } | null }
+  type UserSettingsRow = { main_currency_id: string, currencies: { symbol: string, slug: string, type: string, rate_usd: number } | null }
   const settingsRow = (userSettings as UserSettingsRow[] | null)?.[0] ?? null
   const mainCurrencyId = settingsRow?.main_currency_id ?? null
   const mainCurrency = settingsRow?.currencies ?? null

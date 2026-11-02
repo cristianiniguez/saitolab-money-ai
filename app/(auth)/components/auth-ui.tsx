@@ -19,7 +19,7 @@ export function AuthHeading({ description, title }: { description: React.ReactNo
   )
 }
 
-export function GoogleButton() {
+export function GoogleButton({ className }: { className?: string }) {
   const handleClick = () => {
     const insforge = createInsForgeClient()
     insforge.auth.signInWithOAuth({
@@ -32,7 +32,7 @@ export function GoogleButton() {
     <Button
       type="button"
       variant="outline"
-      className="h-12 w-full gap-3 rounded-xl text-base font-semibold"
+      className={cn('h-12 w-full gap-3 rounded-xl text-base font-semibold', className)}
       onClick={handleClick}
     >
       <svg viewBox="0 0 24 24" className="size-5" aria-hidden="true">

@@ -15,7 +15,8 @@ import {
   SidebarHeader,
   SidebarMenu,
   SidebarMenuButton,
-  SidebarMenuItem
+  SidebarMenuItem,
+  useSidebar
 } from '@/components/ui/sidebar'
 
 const navItems = [
@@ -31,6 +32,11 @@ const navItems = [
 
 export function AppSidebar({ userEmail }: { userEmail: string }) {
   const pathname = usePathname()
+  const { isMobile, setOpenMobile } = useSidebar()
+
+  const handleNavClick = () => {
+    if (isMobile) setOpenMobile(false)
+  }
 
   return (
     <Sidebar>
@@ -48,7 +54,7 @@ export function AppSidebar({ userEmail }: { userEmail: string }) {
               {navItems.map(({ href, icon: Icon, label }) => (
                 <SidebarMenuItem key={href}>
                   <SidebarMenuButton asChild isActive={pathname === href}>
-                    <Link href={href}>
+                    <Link href={href} onClick={handleNavClick}>
                       <Icon />
                       <span>{label}</span>
                     </Link>

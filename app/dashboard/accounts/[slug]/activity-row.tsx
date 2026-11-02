@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { type ActivityItem } from '@/lib/activity'
 import { RowActions } from '@/components/row-actions'
+import { EntityLink, joinNodes } from '@/components/entity-link'
 import { toast } from 'sonner'
 import { deleteTransaction } from '@/app/dashboard/transactions/actions'
 import { deleteTransfer } from '@/app/dashboard/transfers/actions'
@@ -77,10 +78,12 @@ export function ActivityRow({ item, currencySymbol, onEdit, onSuccess }: Activit
         <td className="px-3 py-3 text-sm md:px-4">
           <div className="font-medium">{item.name}</div>
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
-            {[formattedDate, item.detailLabel].filter(Boolean).join(' · ')}
+            {joinNodes([formattedDate, item.detail && <EntityLink type={item.detail.type} entity={item.detail} />])}
           </div>
         </td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{item.detailLabel ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">
+          {item.detail ? <EntityLink type={item.detail.type} entity={item.detail} /> : '—'}
+        </td>
         <td className="hidden px-4 py-3 md:table-cell">
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${TYPE_BADGE[item.kind]}`}>
             {item.typeLabel}

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { type Transfer } from '@/lib/schemas/transfers'
 import { RowActions } from '@/components/row-actions'
+import { EntityLink, type EntityRef } from '@/components/entity-link'
 import { toast } from 'sonner'
 import { deleteTransfer } from './actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -18,15 +19,15 @@ import {
 
 interface TransferRowProps {
   transfer: Transfer
-  fromAccountName?: string
-  toAccountName?: string
+  fromAccount?: EntityRef
+  toAccount?: EntityRef
   fromCurrency?: string
   toCurrency?: string
   onEdit: () => void
   onSuccess: () => void
 }
 
-export function TransferRow({ transfer, fromAccountName, toAccountName, fromCurrency, toCurrency, onEdit, onSuccess }: TransferRowProps) {
+export function TransferRow({ transfer, fromAccount, toAccount, fromCurrency, toCurrency, onEdit, onSuccess }: TransferRowProps) {
   const [isPending, startTransition] = useTransition()
   const [confirmOpen, setConfirmOpen] = useState(false)
 
@@ -54,13 +55,13 @@ export function TransferRow({ transfer, fromAccountName, toAccountName, fromCurr
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
             {formattedDate}
             {' · '}
-            {fromAccountName ?? '—'}
+            <EntityLink type="accounts" entity={fromAccount} />
             {' → '}
-            {toAccountName ?? '—'}
+            <EntityLink type="accounts" entity={toAccount} />
           </div>
         </td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{fromAccountName ?? '—'}</td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{toAccountName ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="accounts" entity={fromAccount} /></td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="accounts" entity={toAccount} /></td>
         <td className="px-3 py-3 text-sm font-medium tabular-nums text-right whitespace-nowrap md:px-4">
           {formatMoney(transfer.amount, fromCurrency)}
           {(transfer.to_amount !== transfer.amount || fromCurrency !== toCurrency) && (

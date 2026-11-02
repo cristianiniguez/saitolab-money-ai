@@ -44,7 +44,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
   ] = await Promise.all([
     insforge.database
       .from('transactions')
-      .select('*, accounts(name), categories(name)')
+      .select('*, accounts(name, slug), categories(name, slug)')
       .eq('account_id', accountId)
       .eq('user_id', user.id),
     insforge.database
@@ -54,7 +54,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
       .or(`from_account_id.eq.${accountId},to_account_id.eq.${accountId}`),
     insforge.database
       .from('loans')
-      .select('*, contacts(name), accounts(name)')
+      .select('*, contacts(name, slug), accounts(name, slug)')
       .eq('account_id', accountId)
       .eq('user_id', user.id),
     insforge.database
@@ -82,14 +82,14 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
   const mainCurrencyId = settingsRow?.main_currency_id ?? null
 
   const accountList = (accounts as Account[]) ?? []
-  const accountNames = new Map(accountList.map(a => [a.id, a.name]))
+  const accountRefs = new Map(accountList.map(a => [a.id, { name: a.name, slug: a.slug }]))
 
   const feedItems = buildActivityFeed(
     (transactions as Transaction[]) ?? [],
     (transfers as Transfer[]) ?? [],
     (loans as Loan[]) ?? [],
     accountId,
-    accountNames
+    accountRefs
   )
 
   const balance = Number((account as Account).initial_amount ?? 0) + sumActivity(feedItems)

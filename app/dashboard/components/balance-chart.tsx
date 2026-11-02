@@ -2,11 +2,13 @@
 
 import { PieChart, Pie, Cell, Tooltip } from 'recharts'
 import { ChartContainer } from '@/components/ui/chart'
+import { EntityLink } from '@/components/entity-link'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 
 export interface AccountChartSlice {
   accountId: string
   name: string
+  slug?: string
   netBalance: number
   income: number
   expenses: number
@@ -99,7 +101,9 @@ export function BalanceChart({ slices, currencyCode }: { slices: AccountChartSli
                   className="h-2 w-2 shrink-0 rounded-full"
                   style={{ backgroundColor: slice.fill }}
                 />
-                <span className="text-foreground">{slice.name}</span>
+                <span className="text-foreground">
+                  <EntityLink type="accounts" entity={slice} />
+                </span>
               </div>
               <span className={slice.netBalance < 0 ? 'text-destructive font-medium' : 'text-foreground font-medium'}>
                 {fmt(slice.netBalance)}

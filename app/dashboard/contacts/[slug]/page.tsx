@@ -30,7 +30,7 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
   const [{ data: loans }, { data: accounts }, { data: userSettings }] = await Promise.all([
     insforge.database
       .from('loans')
-      .select('*, contacts(name), accounts(name)')
+      .select('*, contacts(name, slug), accounts(name, slug)')
       .eq('contact_id', (contact as Contact).id)
       .eq('user_id', user.id)
       .order('date', { ascending: false }),

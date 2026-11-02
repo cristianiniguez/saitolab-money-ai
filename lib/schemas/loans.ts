@@ -18,6 +18,6 @@ export interface Loan extends LoanValues {
   id: string
   user_id: string
   created_at: string
-  contacts?: { name: string } | null
-  accounts?: { name: string } | null
+  contacts?: { name: string, slug?: string } | null
+  accounts?: { name: string, slug?: string } | null
 }

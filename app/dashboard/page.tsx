@@ -30,7 +30,7 @@ export default async function DashboardPage() {
       .eq('user_id', user.id),
     insforge.database
       .from('accounts')
-      .select('id, name, initial_amount, currencies(rate_usd)')
+      .select('id, name, slug, initial_amount, currencies(rate_usd)')
       .eq('user_id', user.id),
     insforge.database
       .from('user_settings')
@@ -49,7 +49,7 @@ export default async function DashboardPage() {
     new Intl.NumberFormat('en-US', { style: 'currency', currency: currencyCode }).format(n)
 
   const txList = (transactions ?? []) as { amount: number, type: string, account_id: string, date: string }[]
-  type AccountRow = { id: string, name: string, initial_amount: number, currencies: { rate_usd: number } | null }
+  type AccountRow = { id: string, name: string, slug: string, initial_amount: number, currencies: { rate_usd: number } | null }
   const acctList = (accounts ?? []) as unknown as AccountRow[]
 
   // Multiplier converting each account's currency into the user's currency.
@@ -97,6 +97,7 @@ export default async function DashboardPage() {
     return {
       accountId: acct.id,
       name: acct.name,
+      slug: acct.slug,
       income,
       expenses,
       netBalance: convert(acct.id, balances[acct.id] ?? 0),

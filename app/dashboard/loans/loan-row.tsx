@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { type Loan } from '@/lib/schemas/loans'
 import { RowActions } from '@/components/row-actions'
+import { EntityLink, joinNodes } from '@/components/entity-link'
 import { toast } from 'sonner'
 import { deleteLoan } from './actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -55,13 +56,17 @@ export function LoanRow({ loan, currencySymbol, onEdit, onSuccess }: LoanRowProp
       <tr className="border-b border-border last:border-0 hover:bg-muted/40 transition-colors">
         <td className="hidden px-4 py-3 text-sm text-muted-foreground whitespace-nowrap md:table-cell">{formattedDate}</td>
         <td className="px-3 py-3 text-sm md:px-4">
-          <div className="font-medium">{loan.description || loan.contacts?.name || '—'}</div>
+          <div className="font-medium">{loan.description || <EntityLink type="contacts" entity={loan.contacts} />}</div>
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
-            {[formattedDate, loan.description ? loan.contacts?.name : null, loan.accounts?.name].filter(Boolean).join(' · ')}
+            {joinNodes([
+              formattedDate,
+              loan.description && loan.contacts && <EntityLink type="contacts" entity={loan.contacts} />,
+              loan.accounts && <EntityLink type="accounts" entity={loan.accounts} />
+            ])}
           </div>
         </td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{loan.contacts?.name ?? '—'}</td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{loan.accounts?.name ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="contacts" entity={loan.contacts} /></td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="accounts" entity={loan.accounts} /></td>
         <td className="hidden px-4 py-3 md:table-cell">
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}>
             {badge.label}

@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { type Transaction } from '@/lib/schemas/transactions'
 import { RowActions } from '@/components/row-actions'
+import { EntityLink, joinNodes } from '@/components/entity-link'
 import { toast } from 'sonner'
 import { deleteTransaction } from './actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -72,11 +73,15 @@ export function TransactionRow({ transaction, onEdit, onSuccess }: TransactionRo
         <td className="px-3 py-3 text-sm md:px-4">
           <div className="font-medium">{transaction.name}</div>
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
-            {[formattedDate, transaction.accounts?.name, transaction.categories?.name].filter(Boolean).join(' · ')}
+            {joinNodes([
+              formattedDate,
+              transaction.accounts && <EntityLink type="accounts" entity={transaction.accounts} />,
+              transaction.categories && <EntityLink type="categories" entity={transaction.categories} />
+            ])}
           </div>
         </td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{transaction.accounts?.name ?? '—'}</td>
-        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{transaction.categories?.name ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="accounts" entity={transaction.accounts} /></td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell"><EntityLink type="categories" entity={transaction.categories} /></td>
         <td className="hidden px-4 py-3 md:table-cell">
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}>
             {badge.label}

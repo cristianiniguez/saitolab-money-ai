@@ -59,7 +59,7 @@ export function TransfersClient({ transfers, accounts }: TransfersClientProps) {
   const [selectedTransfer, setSelectedTransfer] = useState<Transfer | null>(null)
   const [importModalOpen, setImportModalOpen] = useState(false)
 
-  const accountNames = new Map(accounts.map(a => [a.id, a.name]))
+  const accountRefs = new Map(accounts.map(a => [a.id, { name: a.name, slug: a.slug }]))
   const accountCurrencies = new Map(accounts.map(a => [a.id, a.currencies?.symbol]))
 
   const handleSuccess = () => {
@@ -136,8 +136,8 @@ export function TransfersClient({ transfers, accounts }: TransfersClientProps) {
                       <TransferRow
                         key={transfer.id}
                         transfer={transfer}
-                        fromAccountName={accountNames.get(transfer.from_account_id)}
-                        toAccountName={accountNames.get(transfer.to_account_id)}
+                        fromAccount={accountRefs.get(transfer.from_account_id)}
+                        toAccount={accountRefs.get(transfer.to_account_id)}
                         fromCurrency={accountCurrencies.get(transfer.from_account_id)}
                         toCurrency={accountCurrencies.get(transfer.to_account_id)}
                         onEdit={() => openEdit(transfer)}

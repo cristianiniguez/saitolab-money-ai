@@ -1,6 +1,7 @@
 import { type Transaction } from '@/lib/schemas/transactions'
 import { type Transfer } from '@/lib/schemas/transfers'
 import { type Loan } from '@/lib/schemas/loans'
+import { type EntityRef, type EntityType } from '@/components/entity-link'
 
 export type ActivityKind = 'transaction' | 'transfer' | 'loan'
 
@@ -10,7 +11,7 @@ interface ActivityItemBase {
   name: string
   signedAmount: number
   typeLabel: string
-  detailLabel: string | null
+  detail: (EntityRef & { type: EntityType }) | null
 }
 
 export type ActivityItem
@@ -26,7 +27,7 @@ export function transactionToActivity(t: Transaction): ActivityItem {
     name: t.name,
     signedAmount: t.type === 'income' ? t.amount : -t.amount,
     typeLabel: t.type === 'income' ? 'Income' : 'Expense',
-    detailLabel: t.categories?.name ?? null,
+    detail: t.categories ? { type: 'categories', ...t.categories } : null,
     raw: t
   }
 }
@@ -34,10 +35,11 @@ export function transactionToActivity(t: Transaction): ActivityItem {
 export function transferToActivity(
   t: Transfer,
   accountId: string,
-  accountNames: Map<string, string>
+  accountRefs: Map<string, EntityRef>
 ): ActivityItem {
   const isSource = t.from_account_id === accountId
   const counterpartId = isSource ? t.to_account_id : t.from_account_id
+  const counterpart = accountRefs.get(counterpartId)
   return {
     kind: 'transfer',
     id: t.id,
@@ -45,7 +47,7 @@ export function transferToActivity(
     name: t.name,
     signedAmount: isSource ? -t.amount : t.to_amount,
     typeLabel: 'Transfer',
-    detailLabel: accountNames.get(counterpartId) ?? null,
+    detail: counterpart ? { type: 'accounts', ...counterpart } : null,
     raw: t
   }
 }
@@ -58,7 +60,7 @@ export function loanToActivity(l: Loan): ActivityItem {
     name: l.description || (l.direction === 'lent' ? 'Loan lent' : 'Loan borrowed'),
     signedAmount: l.direction === 'lent' ? -l.amount : l.amount,
     typeLabel: l.direction === 'lent' ? 'Lent' : 'Borrowed',
-    detailLabel: l.contacts?.name ?? null,
+    detail: l.contacts ? { type: 'contacts', ...l.contacts } : null,
     raw: l
   }
 }
@@ -68,11 +70,11 @@ export function buildActivityFeed(
   transfers: Transfer[],
   loans: Loan[],
   accountId: string,
-  accountNames: Map<string, string>
+  accountRefs: Map<string, EntityRef>
 ): ActivityItem[] {
   const items: ActivityItem[] = [
     ...transactions.map(transactionToActivity),
-    ...transfers.map(t => transferToActivity(t, accountId, accountNames)),
+    ...transfers.map(t => transferToActivity(t, accountId, accountRefs)),
     ...loans.map(loanToActivity)
   ]
 

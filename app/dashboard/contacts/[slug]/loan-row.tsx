@@ -3,6 +3,7 @@
 import { useState, useTransition } from 'react'
 import { type Loan } from '@/lib/schemas/loans'
 import { RowActions } from '@/components/row-actions'
+import { EntityLink, joinNodes } from '@/components/entity-link'
 import { toast } from 'sonner'
 import { deleteLoan } from '@/app/dashboard/loans/actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -49,10 +50,10 @@ export function LoanRow({ loan, currencySymbol, onEdit, onSuccess }: LoanRowProp
         <td className="px-3 py-3 md:px-4">
           <div className="text-foreground">{loan.description || '—'}</div>
           <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
-            {[formattedDate, loan.accounts?.name].filter(Boolean).join(' · ')}
+            {joinNodes([formattedDate, loan.accounts && <EntityLink type="accounts" entity={loan.accounts} />])}
           </div>
         </td>
-        <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">{loan.accounts?.name ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-muted-foreground md:table-cell"><EntityLink type="accounts" entity={loan.accounts} /></td>
         <td className="hidden px-4 py-3 md:table-cell">
           <span className={loan.direction === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
             {loan.direction === 'lent' ? 'Lent' : 'Borrowed'}

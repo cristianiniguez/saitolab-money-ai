@@ -3,6 +3,7 @@ import { getCurrentUser, getAccessToken, createInsForgeServerClient } from '@/li
 import { type Category } from '@/lib/schemas/categories'
 import { type Transaction } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
+import { BackLink } from '@/components/back-link'
 import { CategoryDetailClient } from './category-detail-client'
 
 interface CategoryDetailPageProps {
@@ -58,6 +59,7 @@ export default async function CategoryDetailPage({ params }: CategoryDetailPageP
   return (
     <div className="flex flex-col flex-1 bg-muted/20 font-sans p-8">
       <main className="w-full max-w-5xl mx-auto py-8">
+        <BackLink href="/dashboard/categories" label="Categories" />
         <CategoryDetailClient
           category={category as Category}
           balance={balance}

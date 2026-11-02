@@ -7,6 +7,7 @@ import { type Loan } from '@/lib/schemas/loans'
 import { type Category } from '@/lib/schemas/categories'
 import { type Contact } from '@/lib/schemas/contacts'
 import { buildActivityFeed, sumActivity } from '@/lib/activity'
+import { BackLink } from '@/components/back-link'
 import { AccountDetailClient } from './account-detail-client'
 
 interface AccountDetailPageProps {
@@ -98,6 +99,7 @@ export default async function AccountDetailPage({ params }: AccountDetailPagePro
   return (
     <div className="flex flex-col flex-1 bg-muted/20 font-sans p-8">
       <main className="w-full max-w-5xl mx-auto py-8">
+        <BackLink href="/dashboard/accounts" label="Accounts" />
         <AccountDetailClient
           account={account as Account}
           balance={balance}

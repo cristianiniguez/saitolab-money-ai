@@ -3,6 +3,7 @@ import { getCurrentUser, getAccessToken, createInsForgeServerClient } from '@/li
 import { type Account } from '@/lib/schemas/accounts'
 import { type Contact } from '@/lib/schemas/contacts'
 import { type Loan } from '@/lib/schemas/loans'
+import { BackLink } from '@/components/back-link'
 import { ContactDetailClient } from './contact-detail-client'
 
 interface ContactDetailPageProps {
@@ -58,6 +59,7 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
   return (
     <div className="flex flex-col flex-1 bg-muted/20 font-sans p-8">
       <main className="w-full max-w-5xl mx-auto py-8">
+        <BackLink href="/dashboard/contacts" label="Contacts" />
         <ContactDetailClient
           contact={contact as Contact}
           balance={balance}

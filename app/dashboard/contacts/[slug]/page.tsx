@@ -3,14 +3,16 @@ import { getCurrentUser, getAccessToken, createInsForgeServerClient } from '@/li
 import { type Account } from '@/lib/schemas/accounts'
 import { type Contact } from '@/lib/schemas/contacts'
 import { type Loan } from '@/lib/schemas/loans'
+import { fetchAll, pageRange, parsePage } from '@/lib/pagination'
 import { BackLink } from '@/components/back-link'
 import { ContactDetailClient } from './contact-detail-client'
 
 interface ContactDetailPageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-export default async function ContactDetailPage({ params }: ContactDetailPageProps) {
+export default async function ContactDetailPage({ params, searchParams }: ContactDetailPageProps) {
   const { slug } = await params
 
   const user = await getCurrentUser()
@@ -28,13 +30,17 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
 
   if (!contact) notFound()
 
-  const [{ data: loans }, { data: accounts }, { data: userSettings }] = await Promise.all([
-    insforge.database
+  const contactId = (contact as Contact).id
+
+  // The balance needs every loan with the contact, so load all of them (not just one page).
+  const [allLoans, { data: accounts }, { data: userSettings }] = await Promise.all([
+    fetchAll<{ amount: number, direction: string }>((from, to) => insforge.database
       .from('loans')
-      .select('*, contacts(name, slug), accounts(name, slug)')
-      .eq('contact_id', (contact as Contact).id)
+      .select('amount, direction', { count: 'exact' })
+      .eq('contact_id', contactId)
       .eq('user_id', user.id)
-      .order('date', { ascending: false }),
+      .order('id')
+      .range(from, to)),
     insforge.database
       .from('accounts')
       .select('*')
@@ -51,10 +57,23 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
   const currencySymbol = settingsRow?.currencies?.symbol ?? 'USD'
   const mainCurrencyId = settingsRow?.main_currency_id ?? null
 
-  const loanList = (loans as Loan[]) ?? []
-  const balance = loanList.reduce((sum, loan) => {
-    return loan.direction === 'lent' ? sum + loan.amount : sum - loan.amount
+  const balance = allLoans.reduce((sum, loan) => {
+    return loan.direction === 'lent' ? sum + Number(loan.amount) : sum - Number(loan.amount)
   }, 0)
+
+  const totalItems = allLoans.length
+  const page = parsePage((await searchParams).page, totalItems)
+  const { from, to } = pageRange(page)
+
+  const { data: pageLoans } = await insforge.database
+    .from('loans')
+    .select('*, contacts(name, slug), accounts(name, slug)')
+    .eq('contact_id', contactId)
+    .eq('user_id', user.id)
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, to)
 
   return (
     <div className="flex flex-col flex-1 bg-muted/20 font-sans p-8">
@@ -63,7 +82,9 @@ export default async function ContactDetailPage({ params }: ContactDetailPagePro
         <ContactDetailClient
           contact={contact as Contact}
           balance={balance}
-          loans={loanList}
+          loans={(pageLoans as Loan[]) ?? []}
+          page={page}
+          totalItems={totalItems}
           accounts={(accounts as Account[]) ?? []}
           currencySymbol={currencySymbol}
           mainCurrencyId={mainCurrencyId}

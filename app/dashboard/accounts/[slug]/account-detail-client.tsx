@@ -13,6 +13,7 @@ import { type ActivityItem } from '@/lib/activity'
 import { convertCurrency } from '@/lib/utils/currency'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Pagination } from '@/components/pagination'
 import { ActivityRow } from './activity-row'
 import { TransactionModal } from '@/app/dashboard/transactions/transaction-modal'
 import { TransferModal } from '@/app/dashboard/transfers/transfer-modal'
@@ -37,6 +38,8 @@ interface AccountDetailClientProps {
   account: Account
   balance: number
   items: ActivityItem[]
+  page: number
+  totalItems: number
   accounts: Account[]
   categories: Category[]
   contacts: Contact[]
@@ -44,7 +47,7 @@ interface AccountDetailClientProps {
   mainCurrencyId: string | null
 }
 
-export function AccountDetailClient({ account, balance, items, accounts, categories, contacts, mainCurrency, mainCurrencyId }: AccountDetailClientProps) {
+export function AccountDetailClient({ account, balance, items, page, totalItems, accounts, categories, contacts, mainCurrency, mainCurrencyId }: AccountDetailClientProps) {
   const router = useRouter()
   const [, startRefreshTransition] = useTransition()
 
@@ -128,7 +131,7 @@ export function AccountDetailClient({ account, balance, items, accounts, categor
       {/* Activity section */}
       <div className="flex flex-col gap-3">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Last 10 activity</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Activity</h2>
           <div className="flex items-center gap-2 *:flex-1 sm:*:flex-none">
             <Button size="sm" variant="outline" onClick={openCreateTransaction}>
               <PlusIcon />
@@ -186,6 +189,7 @@ export function AccountDetailClient({ account, balance, items, accounts, categor
                 </table>
               </div>
             )}
+        <Pagination basePath={`/dashboard/accounts/${account.slug}`} page={page} totalItems={totalItems} />
       </div>
 
       <TransactionModal

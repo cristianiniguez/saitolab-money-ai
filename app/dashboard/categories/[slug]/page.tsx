@@ -3,14 +3,16 @@ import { getCurrentUser, getAccessToken, createInsForgeServerClient } from '@/li
 import { type Category } from '@/lib/schemas/categories'
 import { type Transaction } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
+import { fetchAll, pageRange, parsePage } from '@/lib/pagination'
 import { BackLink } from '@/components/back-link'
 import { CategoryDetailClient } from './category-detail-client'
 
 interface CategoryDetailPageProps {
   params: Promise<{ slug: string }>
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>
 }
 
-export default async function CategoryDetailPage({ params }: CategoryDetailPageProps) {
+export default async function CategoryDetailPage({ params, searchParams }: CategoryDetailPageProps) {
   const { slug } = await params
 
   const user = await getCurrentUser()
@@ -28,19 +30,17 @@ export default async function CategoryDetailPage({ params }: CategoryDetailPageP
 
   if (!category) notFound()
 
-  const [{ data: allTransactions }, { data: recentTransactions }, { data: accounts }, { data: categories }] = await Promise.all([
-    insforge.database
+  const categoryId = (category as Category).id
+
+  // The balance needs every transaction of the category, so load all of them (not just one page).
+  const [allTransactions, { data: accounts }, { data: categories }] = await Promise.all([
+    fetchAll<{ amount: number, type: string }>((from, to) => insforge.database
       .from('transactions')
-      .select('amount, type')
-      .eq('category_id', (category as Category).id)
-      .eq('user_id', user.id),
-    insforge.database
-      .from('transactions')
-      .select('*, accounts(name, slug, currencies(symbol)), categories(name, slug)')
-      .eq('category_id', (category as Category).id)
+      .select('amount, type', { count: 'exact' })
+      .eq('category_id', categoryId)
       .eq('user_id', user.id)
-      .order('date', { ascending: false })
-      .limit(10),
+      .order('id')
+      .range(from, to)),
     insforge.database
       .from('accounts')
       .select('*')
@@ -51,10 +51,23 @@ export default async function CategoryDetailPage({ params }: CategoryDetailPageP
       .eq('user_id', user.id)
   ])
 
-  const txList = (allTransactions ?? []) as { amount: number, type: string }[]
-  const balance = txList.reduce((sum, tx) => {
-    return tx.type === 'income' ? sum + tx.amount : sum - tx.amount
+  const balance = allTransactions.reduce((sum, tx) => {
+    return tx.type === 'income' ? sum + Number(tx.amount) : sum - Number(tx.amount)
   }, 0)
+
+  const totalItems = allTransactions.length
+  const page = parsePage((await searchParams).page, totalItems)
+  const { from, to } = pageRange(page)
+
+  const { data: pageTransactions } = await insforge.database
+    .from('transactions')
+    .select('*, accounts(name, slug, currencies(symbol)), categories(name, slug)')
+    .eq('category_id', categoryId)
+    .eq('user_id', user.id)
+    .order('date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .order('id')
+    .range(from, to)
 
   return (
     <div className="flex flex-col flex-1 bg-muted/20 font-sans p-8">
@@ -63,7 +76,9 @@ export default async function CategoryDetailPage({ params }: CategoryDetailPageP
         <CategoryDetailClient
           category={category as Category}
           balance={balance}
-          transactions={(recentTransactions as Transaction[]) ?? []}
+          transactions={(pageTransactions as Transaction[]) ?? []}
+          page={page}
+          totalItems={totalItems}
           accounts={(accounts as Account[]) ?? []}
           categories={(categories as Category[]) ?? []}
         />

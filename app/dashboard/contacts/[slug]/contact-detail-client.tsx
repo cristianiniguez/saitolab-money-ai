@@ -8,6 +8,7 @@ import { type Contact } from '@/lib/schemas/contacts'
 import { type Loan } from '@/lib/schemas/loans'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Pagination } from '@/components/pagination'
 import { LoanModal } from '@/app/dashboard/loans/loan-modal'
 import { LoanRow } from './loan-row'
 import { formatMoney } from '@/lib/utils/currency'
@@ -16,12 +17,14 @@ interface ContactDetailClientProps {
   contact: Contact
   balance: number
   loans: Loan[]
+  page: number
+  totalItems: number
   accounts: Account[]
   currencySymbol: string
   mainCurrencyId: string | null
 }
 
-export function ContactDetailClient({ contact, balance, loans, accounts, currencySymbol, mainCurrencyId }: ContactDetailClientProps) {
+export function ContactDetailClient({ contact, balance, loans, page, totalItems, accounts, currencySymbol, mainCurrencyId }: ContactDetailClientProps) {
   const router = useRouter()
   const [, startRefreshTransition] = useTransition()
   const [modalOpen, setModalOpen] = useState(false)
@@ -115,6 +118,7 @@ export function ContactDetailClient({ contact, balance, loans, accounts, currenc
                 </table>
               </div>
             )}
+        <Pagination basePath={`/dashboard/contacts/${contact.slug}`} page={page} totalItems={totalItems} />
       </div>
 
       <LoanModal

@@ -8,6 +8,7 @@ import { type Transaction } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Pagination } from '@/components/pagination'
 import { TransactionRow, TransactionTableHead } from '@/app/dashboard/transactions/transaction-row'
 import { TransactionModal } from '@/app/dashboard/transactions/transaction-modal'
 
@@ -18,11 +19,13 @@ interface CategoryDetailClientProps {
   category: Category
   balance: number
   transactions: Transaction[]
+  page: number
+  totalItems: number
   accounts: Account[]
   categories: Category[]
 }
 
-export function CategoryDetailClient({ category, balance, transactions, accounts, categories }: CategoryDetailClientProps) {
+export function CategoryDetailClient({ category, balance, transactions, page, totalItems, accounts, categories }: CategoryDetailClientProps) {
   const router = useRouter()
   const [, startRefreshTransition] = useTransition()
   const [transactionModalOpen, setTransactionModalOpen] = useState(false)
@@ -64,7 +67,7 @@ export function CategoryDetailClient({ category, balance, transactions, accounts
       {/* Transactions section */}
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold tracking-tight text-foreground">Last 10 transactions</h2>
+          <h2 className="text-lg font-semibold tracking-tight text-foreground">Transactions</h2>
           <Button size="sm" variant="outline" onClick={openCreateTransaction}>
             <PlusIcon />
             Transaction
@@ -102,6 +105,7 @@ export function CategoryDetailClient({ category, balance, transactions, accounts
                 </table>
               </div>
             )}
+        <Pagination basePath={`/dashboard/categories/${category.slug}`} page={page} totalItems={totalItems} />
       </div>
 
       <TransactionModal

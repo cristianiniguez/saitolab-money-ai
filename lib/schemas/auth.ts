@@ -1,12 +1,15 @@
 import { z } from 'zod'
 
+const emailMessage = 'Enter a full email, like name@gmail.com'
+
 export const signInSchema = z.object({
-  email: z.string().email('Enter a valid email address'),
-  password: z.string().min(1, 'Password is required')
+  email: z.string().email(emailMessage),
+  password: z.string().min(1, 'Password is required'),
+  remember: z.boolean()
 })
 
 export const signUpSchema = z.object({
-  email: z.string().email('Enter a valid email address'),
+  email: z.string().email(emailMessage),
   name: z.string().min(1, 'Full name is required'),
   password: z.string().min(6, 'Password must be at least 6 characters')
 })

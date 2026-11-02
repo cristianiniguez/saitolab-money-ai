@@ -20,10 +20,11 @@ export function createInsForgeServerClient(accessToken?: string) {
   })
 }
 
-export async function setAuthCookies(accessToken: string, refreshToken: string) {
+// When `persist` is false, cookies are session cookies and are cleared when the browser closes.
+export async function setAuthCookies(accessToken: string, refreshToken: string, persist = true) {
   const cookieStore = await cookies()
-  cookieStore.set(accessCookie, accessToken, { ...authCookieOptions, maxAge: 60 * 15 })
-  cookieStore.set(refreshCookie, refreshToken, { ...authCookieOptions, maxAge: 60 * 60 * 24 * 7 })
+  cookieStore.set(accessCookie, accessToken, { ...authCookieOptions, ...(persist && { maxAge: 60 * 15 }) })
+  cookieStore.set(refreshCookie, refreshToken, { ...authCookieOptions, ...(persist && { maxAge: 60 * 60 * 24 * 7 }) })
 }
 
 export async function clearAuthCookies() {

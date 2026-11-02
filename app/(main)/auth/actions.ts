@@ -38,9 +38,9 @@ export async function verifyEmailAction(values: VerifyEmailValues) {
   return { success: true }
 }
 
-export async function signInAction(values: SignInValues) {
+export async function signInAction({ remember, ...credentials }: SignInValues) {
   const insforge = createInsForgeServerClient()
-  const { data, error } = await insforge.auth.signInWithPassword(values)
+  const { data, error } = await insforge.auth.signInWithPassword(credentials)
 
   if (error || !data?.accessToken || !data?.refreshToken) {
     if (error?.statusCode === 403) {
@@ -50,7 +50,7 @@ export async function signInAction(values: SignInValues) {
     return { error: error?.message ?? 'Sign in failed.', success: false }
   }
 
-  await setAuthCookies(data.accessToken, data.refreshToken)
+  await setAuthCookies(data.accessToken, data.refreshToken, remember)
   return { success: true }
 }
 

@@ -10,6 +10,7 @@ import {
   transactionSchema,
   TRANSACTION_TYPES,
   type Transaction,
+  type TransactionType,
   type TransactionValues
 } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
@@ -46,6 +47,7 @@ interface TransactionModalProps {
   transaction?: Transaction | null
   defaultAccountId?: string
   defaultCategoryId?: string
+  defaultType?: TransactionType
   accounts: Account[]
   categories: Category[]
   onSuccess: () => void
@@ -64,6 +66,7 @@ export function TransactionModal({
   transaction,
   defaultAccountId,
   defaultCategoryId,
+  defaultType = 'expense',
   accounts,
   categories,
   onSuccess
@@ -101,12 +104,12 @@ export function TransactionModal({
               category_id: defaultCategoryId,
               date: '',
               name: '',
-              type: 'expense'
+              type: defaultType
             }
       )
       setServerError(null)
     }
-  }, [open, transaction, defaultAccountId, defaultCategoryId, form])
+  }, [open, transaction, defaultAccountId, defaultCategoryId, defaultType, form])
 
   const onSubmit = (data: TransactionValues) => {
     setServerError(null)

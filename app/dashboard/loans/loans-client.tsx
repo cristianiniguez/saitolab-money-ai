@@ -24,13 +24,13 @@ function TableHead() {
   return (
     <thead>
       <tr className="border-b border-border bg-muted/50">
-        <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-        <th className="px-4 py-3 text-left font-medium text-muted-foreground">Description</th>
-        <th className="px-4 py-3 text-left font-medium text-muted-foreground">Contact</th>
-        <th className="px-4 py-3 text-left font-medium text-muted-foreground">Account</th>
-        <th className="px-4 py-3 text-left font-medium text-muted-foreground">Direction</th>
-        <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-        <th className="px-4 py-3" />
+        <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Date</th>
+        <th className="px-3 py-3 text-left font-medium text-muted-foreground md:px-4">Description</th>
+        <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Contact</th>
+        <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Account</th>
+        <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Direction</th>
+        <th className="px-3 py-3 text-right font-medium text-muted-foreground md:px-4">Amount</th>
+        <th className="w-0 py-3 pr-2 md:px-4" />
       </tr>
     </thead>
   )
@@ -39,16 +39,19 @@ function TableHead() {
 function TableRowSkeleton() {
   return (
     <tr className="border-b border-border">
-      <td className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-32" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-16 ml-auto" /></td>
-      <td className="px-4 py-3">
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-20" /></td>
+      <td className="px-3 py-3 md:px-4">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-1.5 h-3 w-40 md:hidden" />
+      </td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-24" /></td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-20" /></td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-5 w-16 rounded-full" /></td>
+      <td className="px-3 py-3 md:px-4"><Skeleton className="h-4 w-16 ml-auto" /></td>
+      <td className="py-3 pr-2 md:px-4">
         <div className="flex items-center justify-end gap-1.5">
           <Skeleton className="size-6 rounded-md" />
-          <Skeleton className="size-6 rounded-md" />
+          <Skeleton className="hidden size-6 rounded-md md:block" />
         </div>
       </td>
     </tr>
@@ -82,9 +85,9 @@ export function LoansClient({ loans, accounts, contacts, currencySymbol, mainCur
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Loans</h1>
-        <div className="flex gap-2">
+        <div className="flex gap-2 *:flex-1 sm:*:flex-none">
           <Button variant="outline" onClick={() => setImportModalOpen(true)} disabled={isRefreshing}>
             <UploadIcon />
             Import CSV
@@ -98,7 +101,7 @@ export function LoansClient({ loans, accounts, contacts, currencySymbol, mainCur
 
       {isRefreshing
         ? (
-            <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
               <table className="w-full text-sm">
                 <TableHead />
                 <tbody>
@@ -128,7 +131,7 @@ export function LoansClient({ loans, accounts, contacts, currencySymbol, mainCur
               </div>
             )
           : (
-              <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
                   <TableHead />
                   <tbody>

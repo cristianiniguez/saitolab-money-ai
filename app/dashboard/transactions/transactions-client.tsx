@@ -6,7 +6,7 @@ import { PlusIcon, ReceiptIcon, UploadIcon } from 'lucide-react'
 import { type Transaction } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
 import { type Category } from '@/lib/schemas/categories'
-import { TransactionRow } from './transaction-row'
+import { TransactionRow, TransactionTableHead } from './transaction-row'
 import { TransactionModal } from './transaction-modal'
 import { ImportCsvModal } from './import-csv-modal'
 import { Button } from '@/components/ui/button'
@@ -21,16 +21,19 @@ interface TransactionsClientProps {
 function TableRowSkeleton() {
   return (
     <tr className="border-b border-border">
-      <td className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-32" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-24" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-20" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-5 w-16 rounded-full" /></td>
-      <td className="px-4 py-3"><Skeleton className="h-4 w-16 ml-auto" /></td>
-      <td className="px-4 py-3">
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-20" /></td>
+      <td className="px-3 py-3 md:px-4">
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-1.5 h-3 w-40 md:hidden" />
+      </td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-24" /></td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-4 w-20" /></td>
+      <td className="hidden px-4 py-3 md:table-cell"><Skeleton className="h-5 w-16 rounded-full" /></td>
+      <td className="px-3 py-3 md:px-4"><Skeleton className="h-4 w-16 ml-auto" /></td>
+      <td className="py-3 pr-2 md:px-4">
         <div className="flex items-center justify-end gap-1.5">
           <Skeleton className="size-6 rounded-md" />
-          <Skeleton className="size-6 rounded-md" />
+          <Skeleton className="hidden size-6 rounded-md md:block" />
         </div>
       </td>
     </tr>
@@ -64,9 +67,9 @@ export function TransactionsClient({ transactions, accounts, categories }: Trans
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">Transactions</h1>
-        <div className="flex gap-2">
+        <div className="flex gap-2 *:flex-1 sm:*:flex-none">
           <Button variant="outline" onClick={() => setImportModalOpen(true)} disabled={isRefreshing}>
             <UploadIcon />
             Import CSV
@@ -80,19 +83,9 @@ export function TransactionsClient({ transactions, accounts, categories }: Trans
 
       {isRefreshing
         ? (
-            <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+            <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
               <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-muted/50">
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Account</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Category</th>
-                    <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                    <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-                    <th className="px-4 py-3" />
-                  </tr>
-                </thead>
+                <TransactionTableHead />
                 <tbody>
                   {Array.from({ length: skeletonCount }).map((_, i) => (
                     <TableRowSkeleton key={i} />
@@ -120,19 +113,9 @@ export function TransactionsClient({ transactions, accounts, categories }: Trans
               </div>
             )
           : (
-              <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Account</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Category</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-                      <th className="px-4 py-3" />
-                    </tr>
-                  </thead>
+                  <TransactionTableHead />
                   <tbody>
                     {transactions.map(transaction => (
                       <TransactionRow

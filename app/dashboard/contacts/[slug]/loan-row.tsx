@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { type Loan } from '@/lib/schemas/loans'
+import { RowActions } from '@/components/row-actions'
 import { toast } from 'sonner'
 import { deleteLoan } from '@/app/dashboard/loans/actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -45,32 +45,32 @@ export function LoanRow({ loan, currencySymbol, onEdit, onSuccess }: LoanRowProp
   return (
     <>
       <tr className="border-b border-border last:border-0">
-        <td className="px-4 py-3 text-foreground">{formattedDate}</td>
-        <td className="px-4 py-3 text-foreground">{loan.description || '—'}</td>
-        <td className="px-4 py-3 text-muted-foreground">{loan.accounts?.name ?? '—'}</td>
-        <td className="px-4 py-3">
+        <td className="hidden px-4 py-3 text-foreground whitespace-nowrap md:table-cell">{formattedDate}</td>
+        <td className="px-3 py-3 md:px-4">
+          <div className="text-foreground">{loan.description || '—'}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
+            {[formattedDate, loan.accounts?.name].filter(Boolean).join(' · ')}
+          </div>
+        </td>
+        <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">{loan.accounts?.name ?? '—'}</td>
+        <td className="hidden px-4 py-3 md:table-cell">
           <span className={loan.direction === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
             {loan.direction === 'lent' ? 'Lent' : 'Borrowed'}
           </span>
         </td>
-        <td className={`px-4 py-3 text-right font-semibold tabular-nums ${loan.direction === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
-          {loan.direction === 'lent' ? '+' : '-'}{formatMoney(loan.amount, currencySymbol)}
-        </td>
-        <td className="px-4 py-3">
-          <div className="flex justify-end gap-1.5">
-            <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label="Edit loan">
-              <PencilIcon />
-            </Button>
-            <Button
-              variant="destructive"
-              size="icon-sm"
-              onClick={() => setConfirmOpen(true)}
-              disabled={isPending}
-              aria-label="Delete loan"
-            >
-              <Trash2Icon />
-            </Button>
+        <td className={`px-3 py-3 text-right tabular-nums whitespace-nowrap md:px-4 ${loan.direction === 'lent' ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+          <div className="font-semibold">
+            {loan.direction === 'lent' ? '+' : '-'}{formatMoney(loan.amount, currencySymbol)}
           </div>
+          <div className="text-xs md:hidden">{loan.direction === 'lent' ? 'Lent' : 'Borrowed'}</div>
+        </td>
+        <td className="py-3 pr-2 md:px-4">
+          <RowActions
+            label="loan"
+            onEdit={onEdit}
+            onDelete={() => setConfirmOpen(true)}
+            disabled={isPending}
+          />
         </td>
       </tr>
 

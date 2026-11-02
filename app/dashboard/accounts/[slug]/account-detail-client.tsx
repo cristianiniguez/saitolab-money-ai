@@ -96,7 +96,7 @@ export function AccountDetailClient({ account, balance, items, accounts, categor
   return (
     <div className="flex flex-col gap-6">
       {/* Header */}
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{account.name}</h1>
         <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${badge.className}`}>
           {badge.label}
@@ -127,9 +127,9 @@ export function AccountDetailClient({ account, balance, items, accounts, categor
 
       {/* Activity section */}
       <div className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <h2 className="text-lg font-semibold tracking-tight text-foreground">Last 10 activity</h2>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 *:flex-1 sm:*:flex-none">
             <Button size="sm" variant="outline" onClick={openCreateTransaction}>
               <PlusIcon />
               Transaction
@@ -160,16 +160,16 @@ export function AccountDetailClient({ account, balance, items, accounts, categor
               </div>
             )
           : (
-              <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Detail</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-                      <th className="px-4 py-3" />
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Date</th>
+                      <th className="px-3 py-3 text-left font-medium text-muted-foreground md:px-4">Name</th>
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Detail</th>
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Type</th>
+                      <th className="px-3 py-3 text-right font-medium text-muted-foreground md:px-4">Amount</th>
+                      <th className="w-0 py-3 pr-2 md:px-4" />
                     </tr>
                   </thead>
                   <tbody>

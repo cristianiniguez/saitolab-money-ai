@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { type ActivityItem } from '@/lib/activity'
+import { RowActions } from '@/components/row-actions'
 import { toast } from 'sonner'
 import { deleteTransaction } from '@/app/dashboard/transactions/actions'
 import { deleteTransfer } from '@/app/dashboard/transfers/actions'
@@ -73,36 +73,38 @@ export function ActivityRow({ item, currencySymbol, onEdit, onSuccess }: Activit
   return (
     <>
       <tr className="border-b border-border last:border-0 hover:bg-muted/40 transition-colors">
-        <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">{formattedDate}</td>
-        <td className="px-4 py-3 text-sm font-medium">{item.name}</td>
-        <td className="px-4 py-3 text-sm text-muted-foreground">{item.detailLabel ?? '—'}</td>
-        <td className="px-4 py-3">
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground whitespace-nowrap md:table-cell">{formattedDate}</td>
+        <td className="px-3 py-3 text-sm md:px-4">
+          <div className="font-medium">{item.name}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
+            {[formattedDate, item.detailLabel].filter(Boolean).join(' · ')}
+          </div>
+        </td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{item.detailLabel ?? '—'}</td>
+        <td className="hidden px-4 py-3 md:table-cell">
           <span className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${TYPE_BADGE[item.kind]}`}>
             {item.typeLabel}
           </span>
         </td>
-        <td
-          className={`px-4 py-3 text-sm font-semibold tabular-nums text-right ${
-            item.signedAmount < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
-          }`}
-        >
-          {item.signedAmount < 0 ? '-' : '+'}{fmt(item.signedAmount, currencySymbol)}
-        </td>
-        <td className="px-4 py-3">
-          <div className="flex items-center justify-end gap-1.5">
-            <Button variant="outline" size="icon-sm" onClick={() => onEdit(item)} aria-label="Edit">
-              <PencilIcon />
-            </Button>
-            <Button
-              variant="destructive"
-              size="icon-sm"
-              onClick={() => setConfirmOpen(true)}
-              disabled={isPending}
-              aria-label="Delete"
-            >
-              <Trash2Icon />
-            </Button>
+        <td className="px-3 py-3 text-right md:px-4">
+          <div
+            className={`text-sm font-semibold tabular-nums whitespace-nowrap ${
+              item.signedAmount < 0 ? 'text-red-600 dark:text-red-400' : 'text-green-600 dark:text-green-400'
+            }`}
+          >
+            {item.signedAmount < 0 ? '-' : '+'}{fmt(item.signedAmount, currencySymbol)}
           </div>
+          <span className={`mt-1 inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium md:hidden ${TYPE_BADGE[item.kind]}`}>
+            {item.typeLabel}
+          </span>
+        </td>
+        <td className="py-3 pr-2 md:px-4">
+          <RowActions
+            label={DELETE_LABEL[item.kind]}
+            onEdit={() => onEdit(item)}
+            onDelete={() => setConfirmOpen(true)}
+            disabled={isPending}
+          />
         </td>
       </tr>
 

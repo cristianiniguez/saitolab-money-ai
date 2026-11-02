@@ -1,8 +1,8 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { PencilIcon, Trash2Icon } from 'lucide-react'
 import { type Transfer } from '@/lib/schemas/transfers'
+import { RowActions } from '@/components/row-actions'
 import { toast } from 'sonner'
 import { deleteTransfer } from './actions'
 import { formatMoney } from '@/lib/utils/currency'
@@ -48,11 +48,20 @@ export function TransferRow({ transfer, fromAccountName, toAccountName, fromCurr
   return (
     <>
       <tr className="border-b border-border last:border-0 hover:bg-muted/40 transition-colors">
-        <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">{formattedDate}</td>
-        <td className="px-4 py-3 text-sm font-medium">{transfer.name}</td>
-        <td className="px-4 py-3 text-sm text-muted-foreground">{fromAccountName ?? '—'}</td>
-        <td className="px-4 py-3 text-sm text-muted-foreground">{toAccountName ?? '—'}</td>
-        <td className="px-4 py-3 text-sm font-medium tabular-nums text-right">
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground whitespace-nowrap md:table-cell">{formattedDate}</td>
+        <td className="px-3 py-3 text-sm md:px-4">
+          <div className="font-medium">{transfer.name}</div>
+          <div className="mt-0.5 text-xs text-muted-foreground md:hidden">
+            {formattedDate}
+            {' · '}
+            {fromAccountName ?? '—'}
+            {' → '}
+            {toAccountName ?? '—'}
+          </div>
+        </td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{fromAccountName ?? '—'}</td>
+        <td className="hidden px-4 py-3 text-sm text-muted-foreground md:table-cell">{toAccountName ?? '—'}</td>
+        <td className="px-3 py-3 text-sm font-medium tabular-nums text-right whitespace-nowrap md:px-4">
           {formatMoney(transfer.amount, fromCurrency)}
           {(transfer.to_amount !== transfer.amount || fromCurrency !== toCurrency) && (
             <span className="block text-xs font-normal text-muted-foreground">
@@ -62,21 +71,13 @@ export function TransferRow({ transfer, fromAccountName, toAccountName, fromCurr
             </span>
           )}
         </td>
-        <td className="px-4 py-3">
-          <div className="flex items-center justify-end gap-1.5">
-            <Button variant="outline" size="icon-sm" onClick={onEdit} aria-label="Edit transfer">
-              <PencilIcon />
-            </Button>
-            <Button
-              variant="destructive"
-              size="icon-sm"
-              onClick={() => setConfirmOpen(true)}
-              disabled={isPending}
-              aria-label="Delete transfer"
-            >
-              <Trash2Icon />
-            </Button>
-          </div>
+        <td className="py-3 pr-2 md:px-4">
+          <RowActions
+            label="transfer"
+            onEdit={onEdit}
+            onDelete={() => setConfirmOpen(true)}
+            disabled={isPending}
+          />
         </td>
       </tr>
 

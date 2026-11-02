@@ -8,7 +8,7 @@ import { type Transaction } from '@/lib/schemas/transactions'
 import { type Account } from '@/lib/schemas/accounts'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { TransactionRow } from '@/app/dashboard/transactions/transaction-row'
+import { TransactionRow, TransactionTableHead } from '@/app/dashboard/transactions/transaction-row'
 import { TransactionModal } from '@/app/dashboard/transactions/transaction-modal'
 
 const fmt = (n: number) =>
@@ -86,19 +86,9 @@ export function CategoryDetailClient({ category, balance, transactions, accounts
               </div>
             )
           : (
-              <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Name</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Account</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Category</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Type</th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-                      <th className="px-4 py-3" />
-                    </tr>
-                  </thead>
+                  <TransactionTableHead />
                   <tbody>
                     {transactions.map(transaction => (
                       <TransactionRow

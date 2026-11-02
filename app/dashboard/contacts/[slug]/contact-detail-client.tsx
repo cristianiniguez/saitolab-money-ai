@@ -47,7 +47,7 @@ export function ContactDetailClient({ contact, balance, loans, accounts, currenc
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-foreground">{contact.name}</h1>
         <Button onClick={openCreate}>
           <PlusIcon />
@@ -89,16 +89,16 @@ export function ContactDetailClient({ contact, balance, loans, accounts, currenc
               </div>
             )
           : (
-              <div className="overflow-hidden rounded-xl ring-1 ring-foreground/10">
+              <div className="overflow-x-auto rounded-xl ring-1 ring-foreground/10">
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-border bg-muted/50">
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Date</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Description</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Account</th>
-                      <th className="px-4 py-3 text-left font-medium text-muted-foreground">Direction</th>
-                      <th className="px-4 py-3 text-right font-medium text-muted-foreground">Amount</th>
-                      <th className="px-4 py-3" />
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Date</th>
+                      <th className="px-3 py-3 text-left font-medium text-muted-foreground md:px-4">Description</th>
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Account</th>
+                      <th className="hidden px-4 py-3 text-left font-medium text-muted-foreground md:table-cell">Direction</th>
+                      <th className="px-3 py-3 text-right font-medium text-muted-foreground md:px-4">Amount</th>
+                      <th className="w-0 py-3 pr-2 md:px-4" />
                     </tr>
                   </thead>
                   <tbody>

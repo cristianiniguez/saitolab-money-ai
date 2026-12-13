@@ -1,3 +1,7 @@
+packages:
+  - '.'
+
+# pnpm >=10 only: allow native postinstall builds (sharp, etc.)
 allowBuilds:
   msw: true
   sharp: true

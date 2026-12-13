@@ -1,0 +1,13 @@
+node_modules
+.next
+.git
+.github
+.vercel
+.insforge
+.agent
+.agents
+.claude
+*.log
+.env*
+data
+tsconfig.tsbuildinfo

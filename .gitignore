@@ -58,3 +58,7 @@ next-env.d.ts
 # Custom
 
 data
+
+# Edge function build output — compiled from index.ts by `pnpm functions:build`
+/insforge/functions/**/*.js
+/insforge/functions/**/*.js.map

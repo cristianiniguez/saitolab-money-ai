@@ -1,3 +1,12 @@
+// Build: pnpm functions:build   (tsc -> index.js, CommonJS)
+// Deploy: npx @insforge/cli functions deploy sync-currencies \
+//           --file insforge/functions/sync-currencies/index.js
+//
+// The self-hosted runtime evaluates the source with `new Function`, so it must
+// be plain JS exporting via `module.exports`. `export =` (not `export default`)
+// is what makes tsc emit that. Do not add runtime imports: the worker has no
+// module loader, and `createClient` / `Deno` are injected as parameters.
+
 declare const Deno: { env: { get(key: string): string | undefined } }
 
 const FIAT_NAMES: Record<string, string> = {
@@ -100,6 +109,7 @@ interface CurrencyRow {
   slug: string
   symbol: string
   type: 'fiat' | 'crypto'
+  updated_at: string
 }
 
 async function syncCurrencies(req: Request): Promise<Response> {
@@ -128,6 +138,9 @@ async function syncCurrencies(req: Request): Promise<Response> {
     const cryptoData = await cryptoRes.json()
 
     const rows: CurrencyRow[] = []
+    // bulk-upsert leaves untouched columns alone, so send the timestamp
+    // explicitly — the table default only fires on INSERT, not on UPDATE.
+    const updatedAt = new Date().toISOString()
 
     for (const [code, rate] of Object.entries(fiatData.rates as Record<string, number>)) {
       if (!FIAT_NAMES[code]) continue
@@ -136,7 +149,8 @@ async function syncCurrencies(req: Request): Promise<Response> {
         rate_usd: rate,
         slug: code.toLowerCase(),
         symbol: code,
-        type: 'fiat'
+        type: 'fiat',
+        updated_at: updatedAt
       })
     }
 
@@ -147,7 +161,8 @@ async function syncCurrencies(req: Request): Promise<Response> {
         rate_usd: 1 / coin.current_price,
         slug: coin.id,
         symbol: coin.symbol.toUpperCase(),
-        type: 'crypto'
+        type: 'crypto',
+        updated_at: updatedAt
       })
     }
 
@@ -184,4 +199,4 @@ async function syncCurrencies(req: Request): Promise<Response> {
   }
 }
 
-export default syncCurrencies
+export = syncCurrencies
